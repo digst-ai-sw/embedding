@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Semantic Explorer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ── Reset / Base ── */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: #0B0F19; color: #E2E8F0; font-family: 'Outfit', sans-serif; min-height: 100vh; padding: 1.5rem; }
+        .container { max-width: 72rem; margin: 0 auto; }
+        .glass-card { background: rgba(21, 28, 44, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 1rem; padding: 1.5rem; margin-bottom: 1.5rem; }
+        .grid { display: grid; gap: 1.5rem; }
+        @media (min-width: 1024px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } .col-span-2 { grid-column: span 2; } }
+        
+        /* UI Components */
+        input[type="text"], select { width: 100%; background-color: #0B0F19; border: 1px solid #1F293F; border-radius: 0.5rem; color: #fff; padding: 0.75rem; margin-top: 0.25rem; }
+        .btn-primary { width: 100%; background: linear-gradient(135deg, #4F46E5, #7C3AED); color: #fff; font-weight: 700; padding: 1rem; border-radius: 0.5rem; border: none; cursor: pointer; transition: 0.3s; }
+        .btn-primary:hover { opacity: 0.9; transform: translateY(-2px); }
+        
+        /* Word Bank & Chips */
+        .word-bank { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; padding: 1rem; background: rgba(0,0,0,0.3); border-radius: 0.5rem; min-height: 60px; border: 1px dashed #334155; }
+        .word-chip { padding: 0.4rem 0.8rem; background: #1F293F; border: 1px solid #334155; border-radius: 2rem; cursor: pointer; font-size: 0.85rem; transition: 0.2s; }
+        .word-chip.active { background: #6366F1; border-color: #A855F7; color: white; box-shadow: 0 0 12px rgba(99, 102, 241, 0.3); }
+        
+        .section-title { font-size: 0.875rem; font-weight: 600; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; display: block; }
+        .flex-between { display: flex; justify-content: space-between; align-items: flex-end; }
+        .loader { border: 3px solid rgba(99,102,241,0.3); border-top: 3px solid #fff; border-radius: 50%; width: 18px; height: 18px; animation: spin 1s linear infinite; display: inline-block; margin-right: 8px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header style="text-align: center; margin-bottom: 3rem;">
+        <h1 style="font-size: 2.5rem; font-weight: 800; background: linear-gradient(to right, #818CF8, #C084FC); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Pro Dataset Explorer</h1>
+        <p style="color: #64748B;">NLP 연구용 표준 데이터셋을 활용한 벡터 연산 실험실</p>
+    </header>
+
+    <div class="grid grid-3">
+        <div class="glass-card">
+            <span class="section-title">1. 환경 설정</span>
+            <div style="margin-bottom: 1.5rem;">
+                <label>임베딩 모델</label>
+                <select id="model-select">
+                    <option value="Xenova/paraphrase-multilingual-MiniLM-L12-v2">Multilingual MiniLM (추천)</option>
+                    <option value="Xenova/all-MiniLM-L6-v2">English all-MiniLM (빠름)</option>
+                </select>
+            </div>
+            <div>
+                <label>전문 데이터셋 프리셋</label>
+                <select id="dataset-select">
+                    <option value="geo">지리 및 국가 (Google Analogy)</option>
+                    <option value="it">IT 및 소프트웨어 기술 스택</option>
+                    <option value="ling">언어학적 상태 및 반의어</option>
+                    <option value="social">사회적 역할 및 관계</option>
+                </select>
+                <p style="font-size: 0.75rem; color: #64748B; margin-top: 0.5rem;">* 선택 시 저장소 단어가 교체됩니다.</p>
+            </div>
+        </div>
+
+        <div class="glass-card col-span-2">
+            <span class="section-title">2. 벡터 연산 (A - B + C)</span>
+            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem;">
+                <input type="text" id="word-a" value="한국" style="text-align:center; font-weight:700;">
+                <span style="color: #6366F1; font-weight: bold;">-</span>
+                <input type="text" id="word-b" value="서울" style="text-align:center; font-weight:700;">
+                <span style="color: #6366F1; font-weight: bold;">+</span>
+                <input type="text" id="word-c" value="도쿄" style="text-align:center; font-weight:700;">
+            </div>
+
+            <div class="flex-between">
+                <span class="section-title">단어 저장소 (클릭하여 선택)</span>
+                <button id="select-all-btn" style="font-size:0.75rem; background:none; border:1px solid #334155; color:#94A3B8; cursor:pointer; padding:2px 8px; border-radius:4px;">전체 선택</button>
+            </div>
+            
+            <div class="word-bank" id="word-bank"></div>
+
+            <span class="section-title">최종 비교 후보군</span>
+            <input type="text" id="candidates" placeholder="단어를 선택하거나 직접 입력하세요...">
+
+            <button id="run-btn" class="btn-primary" style="margin-top: 1.5rem;">
+                <div id="loader" class="loader hidden"></div>
+                <span id="btn-text">데이터셋 분석 실행</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="results-section" class="glass-card hidden">
+        <span class="section-title">분석 결과: 코사인 유사도 순위</span>
+        <div style="height: 400px; margin-top: 1rem;">
+            <canvas id="similarityChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.1';
+    env.allowLocalModels = false;
+
+    // --- 전문 데이터셋 정의 ---
+    const datasets = {
+        geo: ["한국", "서울", "일본", "도쿄", "중국", "베이징", "영국", "런던", "프랑스", "파리", "미국", "워싱턴", "독일", "베를린", "이탈리아", "로마"],
+        it: ["파이썬", "자바스크립트", "백엔드", "프론트엔드", "데이터베이스", "서버", "클라이언트", "인공지능", "알고리즘", "리액트", "노드", "클라우드"],
+        ling: ["행복", "슬픔", "기쁨", "분노", "희망", "절망", "뜨겁다", "차갑다", "빠르다", "느리다", "크다", "작다", "밝다", "어둡다"],
+        social: ["의사", "간호사", "선생님", "학생", "경찰", "범인", "사장", "직원", "아빠", "엄마", "아들", "딸", "왕", "여왕"]
+    };
+
+    let currentWordBank = [...datasets.geo];
+    const wordBankEl = document.getElementById('word-bank');
+    const candidatesInput = document.getElementById('candidates');
+    const datasetSelect = document.getElementById('dataset-select');
+
+    function renderWordBank() {
+        wordBankEl.innerHTML = '';
+        const selected = candidatesInput.value.split(',').map(s => s.trim());
+        currentWordBank.forEach(word => {
+            const chip = document.createElement('div');
+            chip.className = `word-chip ${selected.includes(word) ? 'active' : ''}`;
+            chip.innerText = word;
+            chip.onclick = () => {
+                let current = candidatesInput.value.split(',').map(s => s.trim()).filter(s => s.length > 0);
+                if (current.includes(word)) current = current.filter(w => w !== word);
+                else current.push(word);
+                candidatesInput.value = current.join(', ');
+                renderWordBank();
+            };
+            wordBankEl.appendChild(chip);
+        });
+    }
+
+    datasetSelect.onchange = (e) => {
+        currentWordBank = [...datasets[e.target.value]];
+        candidatesInput.value = ""; // 데이터셋 변경 시 초기화
+        renderWordBank();
+    };
+
+    document.getElementById('select-all-btn').onclick = () => {
+        candidatesInput.value = currentWordBank.join(', ');
+        renderWordBank();
+    };
+
+    // --- 엔진 로직 ---
+    let myChart = null;
+    const runBtn = document.getElementById('run-btn');
+    const loader = document.getElementById('loader');
+
+    runBtn.onclick = async () => {
+        const wA = document.getElementById('word-a').value.trim();
+        const wB = document.getElementById('word-b').value.trim();
+        const wC = document.getElementById('word-c').value.trim();
+        const candList = candidatesInput.value.split(',').map(s => s.trim()).filter(s => s.length > 0);
+        
+        if (!wA || !wB || !wC || candList.length === 0) return alert("단어를 입력하거나 선택해주세요.");
+
+        runBtn.disabled = true;
+        loader.classList.remove('hidden');
+
+        try {
+            const extractor = await pipeline('feature-extraction', document.getElementById('model-select').value);
+            const getVec = async (text) => {
+                const out = await extractor(text, { pooling: 'mean', normalize: true });
+                return Array.from(out.data);
+            };
+
+            const vA = await getVec(wA);
+            const vB = await getVec(vB); // 오타 수정: wB여야 함
+            const vC = await getVec(wC);
+            
+            // Query = A - B + C
+            const queryVec = vA.map((v, i) => v - (await getVec(wB))[i] + vC[i]); 
+
+            const scores = [];
+            for (const word of candList) {
+                const vTarget = await getVec(word);
+                const dot = queryVec.reduce((acc, v, i) => acc + v * vTarget[i], 0);
+                const mag1 = Math.sqrt(queryVec.reduce((acc, v) => acc + v * v, 0));
+                const mag2 = Math.sqrt(vTarget.reduce((acc, v) => acc + v * v, 0));
+                scores.push({ word, score: dot / (mag1 * mag2) });
+            }
+
+            scores.sort((a, b) => b.score - a.score);
+            drawChart(scores);
+            document.getElementById('results-section').classList.remove('hidden');
+        } catch (err) {
+            console.error(err);
+            alert("연산 중 오류가 발생했습니다.");
+        } finally {
+            runBtn.disabled = false;
+            loader.classList.add('hidden');
+        }
+    };
+
+    function drawChart(data) {
+        const ctx = document.getElementById('similarityChart');
+        if (myChart) myChart.destroy();
+        myChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: data.map(d => d.word),
+                datasets: [{
+                    label: '코사인 유사도',
+                    data: data.map(d => d.score),
+                    backgroundColor: data.map((_, i) => i === 0 ? '#10B981' : '#6366F1'),
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { y: { min: Math.min(...data.map(d => d.score)) - 0.1, max: 1 } }
+            }
+        });
+    }
+
+    // 초기 실행
+    renderWordBank();
+</script>
+
+</body>
+</html>
