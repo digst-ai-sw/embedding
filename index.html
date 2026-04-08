@@ -3,223 +3,927 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Professional Semantic Explorer</title>
+    <title>Semantic Embedding Educational Tool</title>
+    <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         /* ── Reset / Base ── */
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        body { background-color: #0B0F19; color: #E2E8F0; font-family: 'Outfit', sans-serif; min-height: 100vh; padding: 1.5rem; }
+        body {
+            background-color: #0B0F19;
+            color: #E2E8F0;
+            font-family: 'Outfit', sans-serif;
+            min-height: 100vh;
+            padding: 1.5rem;
+        }
+        @media (min-width: 768px) { body { padding: 3rem; } }
+
+        /* ── Selection ── */
+        ::selection { background-color: #6366F1; color: #fff; }
+
+        /* ── Layout ── */
         .container { max-width: 72rem; margin: 0 auto; }
-        .glass-card { background: rgba(21, 28, 44, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 1rem; padding: 1.5rem; margin-bottom: 1.5rem; }
+        .space-y-8 > * + * { margin-top: 2rem; }
+        .space-y-6 > * + * { margin-top: 1.5rem; }
+        .space-y-4 > * + * { margin-top: 1rem; }
+
+        /* Grid */
         .grid { display: grid; gap: 1.5rem; }
-        @media (min-width: 1024px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } .col-span-2 { grid-column: span 2; } }
-        
-        /* UI Components */
-        input[type="text"], select { width: 100%; background-color: #0B0F19; border: 1px solid #1F293F; border-radius: 0.5rem; color: #fff; padding: 0.75rem; margin-top: 0.25rem; }
-        .btn-primary { width: 100%; background: linear-gradient(135deg, #4F46E5, #7C3AED); color: #fff; font-weight: 700; padding: 1rem; border-radius: 0.5rem; border: none; cursor: pointer; transition: 0.3s; }
-        .btn-primary:hover { opacity: 0.9; transform: translateY(-2px); }
-        
-        /* Word Bank & Chips */
-        .word-bank { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; padding: 1rem; background: rgba(0,0,0,0.3); border-radius: 0.5rem; min-height: 60px; border: 1px dashed #334155; }
-        .word-chip { padding: 0.4rem 0.8rem; background: #1F293F; border: 1px solid #334155; border-radius: 2rem; cursor: pointer; font-size: 0.85rem; transition: 0.2s; }
-        .word-chip.active { background: #6366F1; border-color: #A855F7; color: white; box-shadow: 0 0 12px rgba(99, 102, 241, 0.3); }
-        
-        .section-title { font-size: 0.875rem; font-weight: 600; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; display: block; }
-        .flex-between { display: flex; justify-content: space-between; align-items: flex-end; }
-        .loader { border: 3px solid rgba(99,102,241,0.3); border-top: 3px solid #fff; border-radius: 50%; width: 18px; height: 18px; animation: spin 1s linear infinite; display: inline-block; margin-right: 8px; }
+        .grid-1 { grid-template-columns: 1fr; }
+        @media (min-width: 1024px) {
+            .grid-3 { grid-template-columns: repeat(3, 1fr); }
+            .grid-2 { grid-template-columns: repeat(2, 1fr); }
+            .col-span-3 { grid-column: span 3; }
+            .col-span-2 { grid-column: span 2; }
+        }
+
+        /* Flex */
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .flex-1 { flex: 1 1 0%; }
+        .items-center { align-items: center; }
+        .items-end { align-items: flex-end; }
+        .items-start { align-items: flex-start; }
+        .justify-center { justify-content: center; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-3 { gap: 0.75rem; }
+        .gap-4 { gap: 1rem; }
+        @media (min-width: 768px) {
+            .md-flex-row { flex-direction: row; }
+        }
+
+        /* ── Typography ── */
+        .text-center { text-align: center; }
+        .text-left { text-align: left; }
+        .text-xs   { font-size: 0.75rem;  line-height: 1rem; }
+        .text-sm   { font-size: 0.875rem; line-height: 1.25rem; }
+        .text-lg   { font-size: 1.125rem; line-height: 1.75rem; }
+        .text-xl   { font-size: 1.25rem;  line-height: 1.75rem; }
+        .text-3xl  { font-size: 1.875rem; line-height: 2.25rem; }
+        .text-4xl  { font-size: 2.25rem;  line-height: 2.5rem; }
+        @media (min-width: 768px) {
+            .md-text-xl  { font-size: 1.25rem;  line-height: 1.75rem; }
+            .md-text-5xl { font-size: 3rem;     line-height: 1; }
+        }
+        .font-light    { font-weight: 300; }
+        .font-normal   { font-weight: 400; }
+        .font-semibold { font-weight: 600; }
+        .font-bold     { font-weight: 700; }
+        .tracking-tight { letter-spacing: -0.025em; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .break-all { word-break: break-all; }
+
+        /* Colors */
+        .text-white   { color: #fff; }
+        .text-gray-300 { color: #CBD5E1; }
+        .text-gray-400 { color: #94A3B8; }
+        .text-gray-500 { color: #64748B; }
+        .text-accent-500 { color: #6366F1; }
+        .text-green-500  { color: #22C55E; }
+        .text-yellow-400 { color: #FACC15; }
+        .text-red-300    { color: #FCA5A5; }
+        .text-red-400    { color: #F87171; }
+
+        /* ── Components ── */
+        .glass-card {
+            background: rgba(21, 28, 44, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -1px rgba(0,0,0,.06);
+        }
+        .p-3 { padding: 0.75rem; }
+        .p-4 { padding: 1rem; }
+        .p-6 { padding: 1.5rem; }
+        .px-4 { padding-left: 1rem;  padding-right: 1rem; }
+        .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+        .py-4 { padding-top: 1rem;   padding-bottom: 1rem; }
+        .pb-2 { padding-bottom: 0.5rem; }
+        .pt-4 { padding-top: 1rem; }
+        .pt-8 { padding-top: 2rem; }
+        .mt-0\.5 { margin-top: 0.125rem; }
+        .mt-3  { margin-top: 0.75rem; }
+        .mt-4  { margin-top: 1rem; }
+        .mt-12 { margin-top: 3rem; }
+        .mb-1  { margin-bottom: 0.25rem; }
+        .mb-2  { margin-bottom: 0.5rem; }
+        .mb-4  { margin-bottom: 1rem; }
+        .mb-6  { margin-bottom: 1.5rem; }
+        .mx-auto { margin-left: auto; margin-right: auto; }
+        .w-full { width: 100%; }
+        .w-1\/3 { width: 33.333%; }
+        .max-w-xs  { max-width: 20rem; }
+        .max-w-3xl { max-width: 48rem; }
+        .max-w-6xl { max-width: 72rem; }
+        .relative { position: relative; }
+        .absolute { position: absolute; }
+        .-top-5 { top: -1.25rem; }
+        .left-1 { left: 0.25rem; }
+        .shrink-0 { flex-shrink: 0; }
+        .overflow-hidden { overflow: hidden; }
+        .overflow-x-auto { overflow-x: auto; }
+        .hidden { display: none !important; }
+
+        /* Borders */
+        .border   { border-width: 1px; border-style: solid; }
+        .border-b { border-bottom-width: 1px; border-bottom-style: solid; }
+        .border-t { border-top-width: 1px; border-top-style: solid; }
+        .border-collapse { border-collapse: collapse; }
+        .border-gray-700 { border-color: #1F293F; }
+        .border-gray-800 { border-color: #151C2C; }
+        .border-red-500\/40 { border-color: rgba(239,68,68,0.4); }
+        .rounded    { border-radius: 0.25rem; }
+        .rounded-lg { border-radius: 0.5rem; }
+        .rounded-full { border-radius: 9999px; }
+
+        /* Backgrounds */
+        .bg-gray-900   { background-color: #0B0F19; }
+        .bg-gray-600   { background-color: #4B5563; }
+        .bg-accent-600 { background-color: #4F46E5; }
+        .bg-red-900\/40 { background-color: rgba(127,29,29,0.4); }
+
+        /* Gradient bar */
+        .bg-gradient-bar {
+            background: linear-gradient(to right, #6366F1, #A855F7);
+        }
+
+        /* Button */
+        button { cursor: pointer; }
+        .btn-primary {
+            width: 100%;
+            background-color: #4F46E5;
+            color: #fff;
+            font-weight: 700;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            transition: background-color 0.15s;
+            box-shadow: 0 10px 15px -3px rgba(99,102,241,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .btn-primary:hover:not(:disabled) { background-color: #6366F1; }
+        .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; }
+        .btn-secondary {
+            background-color: #1F293F;
+            color: #E2E8F0;
+            font-size: 0.75rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.25rem;
+            border: 1px solid #334155;
+            transition: background-color 0.15s, border-color 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+        .btn-secondary:hover:not(:disabled) {
+            background-color: #334155;
+            border-color: #475569;
+        }
+        .btn-secondary:disabled { opacity: 0.7; cursor: not-allowed; }
+
+        /* Inputs / Select */
+        input[type="text"], select {
+            width: 100%;
+            background-color: #0B0F19;
+            border: 1px solid #1F293F;
+            border-radius: 0.5rem;
+            color: #fff;
+            outline: none;
+            transition: box-shadow 0.15s, border-color 0.15s;
+        }
+        input[type="text"]:focus, select:focus {
+            box-shadow: 0 0 0 2px #6366F1;
+            border-color: #6366F1;
+        }
+        select { padding: 0.75rem; }
+        input.input-word {
+            padding: 1rem;
+            text-align: center;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+        input.input-candidates { padding: 0.75rem; }
+
+        /* Table */
+        table { width: 100%; text-align: left; border-collapse: collapse; }
+        .table-head-row th {
+            font-size: 0.75rem;
+            color: #94A3B8;
+            font-weight: 400;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #1F293F;
+        }
+        .table-row {
+            border-bottom: 1px solid #151C2C;
+            transition: background-color 0.15s;
+        }
+        .table-row:hover { background-color: rgba(21,28,44,0.5); }
+        .table-row td { padding: 0.75rem 1rem; }
+
+        /* Progress bar */
+        .progress-bg {
+            width: 100%;
+            background-color: #0B0F19;
+            border-radius: 9999px;
+            height: 0.5rem;
+        }
+        .progress-fill {
+            height: 0.5rem;
+            border-radius: 9999px;
+        }
+
+        /* Chart container */
+        .chart-container {
+            min-height: 300px;
+            height: 400px;
+        }
+
+        /* Gradient text */
+        .gradient-text {
+            background: linear-gradient(to right, #818CF8, #C084FC);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Heatmap */
+        .heatmap-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(6px, 1fr));
+            gap: 1px;
+            max-height: 100px;
+            overflow-y: auto;
+            background-color: #0B0F19;
+            padding: 8px;
+            border-radius: 0.5rem;
+            border: 1px solid #151C2C;
+            scrollbar-width: thin;
+            scrollbar-color: #4F46E5 transparent;
+        }
+        .heatmap-cell {
+            height: 14px;
+            border-radius: 1px;
+        }
+
+        /* Vector box */
+        .vector-box {
+            max-height: 150px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #4F46E5 transparent;
+            background-color: #0B0F19;
+            border: 1px solid #151C2C;
+            padding: 0.75rem;
+            border-radius: 0.25rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: #64748B;
+            word-break: break-all;
+        }
+        .vector-box::-webkit-scrollbar { width: 6px; }
+        .vector-box::-webkit-scrollbar-thumb { background-color: #4F46E5; border-radius: 3px; }
+
+        /* Loader */
+        .loader {
+            border: 3px solid rgba(99,102,241,0.3);
+            border-top: 3px solid #6366F1;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            flex-shrink: 0;
+        }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        .hidden { display: none; }
+
+        /* Error box */
+        #error-box {
+            margin-top: 0.75rem;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            background-color: rgba(127,29,29,0.4);
+            border: 1px solid rgba(239,68,68,0.4);
+            color: #FCA5A5;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+        #error-box.hidden { display: none !important; }
+        #error-box i { margin-top: 0.125rem; color: #F87171; flex-shrink: 0; }
+
+        /* Misc */
+        ul { list-style: none; }
+        label { display: block; }
+        header { text-align: center; }
+        strong { font-weight: 700; }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <header style="text-align: center; margin-bottom: 3rem;">
-        <h1 style="font-size: 2.5rem; font-weight: 800; background: linear-gradient(to right, #818CF8, #C084FC); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Pro Dataset Explorer</h1>
-        <p style="color: #64748B;">NLP 연구용 표준 데이터셋을 활용한 벡터 연산 실험실</p>
-    </header>
-
-    <div class="grid grid-3">
-        <div class="glass-card">
-            <span class="section-title">1. 환경 설정</span>
-            <div style="margin-bottom: 1.5rem;">
-                <label>임베딩 모델</label>
-                <select id="model-select">
-                    <option value="Xenova/paraphrase-multilingual-MiniLM-L12-v2">Multilingual MiniLM (추천)</option>
-                    <option value="Xenova/all-MiniLM-L6-v2">English all-MiniLM (빠름)</option>
-                </select>
-            </div>
-            <div>
-                <label>전문 데이터셋 프리셋</label>
-                <select id="dataset-select">
-                    <option value="geo">지리 및 국가 (Google Analogy)</option>
-                    <option value="it">IT 및 소프트웨어 기술 스택</option>
-                    <option value="ling">언어학적 상태 및 반의어</option>
-                    <option value="social">사회적 역할 및 관계</option>
-                </select>
-                <p style="font-size: 0.75rem; color: #64748B; margin-top: 0.5rem;">* 선택 시 저장소 단어가 교체됩니다.</p>
-            </div>
-        </div>
-
-        <div class="glass-card col-span-2">
-            <span class="section-title">2. 벡터 연산 (A - B + C)</span>
-            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem;">
-                <input type="text" id="word-a" value="한국" style="text-align:center; font-weight:700;">
-                <span style="color: #6366F1; font-weight: bold;">-</span>
-                <input type="text" id="word-b" value="서울" style="text-align:center; font-weight:700;">
-                <span style="color: #6366F1; font-weight: bold;">+</span>
-                <input type="text" id="word-c" value="도쿄" style="text-align:center; font-weight:700;">
-            </div>
-
-            <div class="flex-between">
-                <span class="section-title">단어 저장소 (클릭하여 선택)</span>
-                <button id="select-all-btn" style="font-size:0.75rem; background:none; border:1px solid #334155; color:#94A3B8; cursor:pointer; padding:2px 8px; border-radius:4px;">전체 선택</button>
-            </div>
-            
-            <div class="word-bank" id="word-bank"></div>
-
-            <span class="section-title">최종 비교 후보군</span>
-            <input type="text" id="candidates" placeholder="단어를 선택하거나 직접 입력하세요...">
-
-            <button id="run-btn" class="btn-primary" style="margin-top: 1.5rem;">
-                <div id="loader" class="loader hidden"></div>
-                <span id="btn-text">데이터셋 분석 실행</span>
-            </button>
-        </div>
-    </div>
-
-    <div id="results-section" class="glass-card hidden">
-        <span class="section-title">분석 결과: 코사인 유사도 순위</span>
-        <div style="height: 400px; margin-top: 1rem;">
-            <canvas id="similarityChart"></canvas>
-        </div>
-    </div>
-</div>
-
-<script type="module">
-    import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.1';
-    env.allowLocalModels = false;
-
-    // --- 전문 데이터셋 정의 ---
-    const datasets = {
-        geo: ["한국", "서울", "일본", "도쿄", "중국", "베이징", "영국", "런던", "프랑스", "파리", "미국", "워싱턴", "독일", "베를린", "이탈리아", "로마"],
-        it: ["파이썬", "자바스크립트", "백엔드", "프론트엔드", "데이터베이스", "서버", "클라이언트", "인공지능", "알고리즘", "리액트", "노드", "클라우드"],
-        ling: ["행복", "슬픔", "기쁨", "분노", "희망", "절망", "뜨겁다", "차갑다", "빠르다", "느리다", "크다", "작다", "밝다", "어둡다"],
-        social: ["의사", "간호사", "선생님", "학생", "경찰", "범인", "사장", "직원", "아빠", "엄마", "아들", "딸", "왕", "여왕"]
-    };
-
-    let currentWordBank = [...datasets.geo];
-    const wordBankEl = document.getElementById('word-bank');
-    const candidatesInput = document.getElementById('candidates');
-    const datasetSelect = document.getElementById('dataset-select');
-
-    function renderWordBank() {
-        wordBankEl.innerHTML = '';
-        const selected = candidatesInput.value.split(',').map(s => s.trim());
-        currentWordBank.forEach(word => {
-            const chip = document.createElement('div');
-            chip.className = `word-chip ${selected.includes(word) ? 'active' : ''}`;
-            chip.innerText = word;
-            chip.onclick = () => {
-                let current = candidatesInput.value.split(',').map(s => s.trim()).filter(s => s.length > 0);
-                if (current.includes(word)) current = current.filter(w => w !== word);
-                else current.push(word);
-                candidatesInput.value = current.join(', ');
-                renderWordBank();
-            };
-            wordBankEl.appendChild(chip);
-        });
-    }
-
-    datasetSelect.onchange = (e) => {
-        currentWordBank = [...datasets[e.target.value]];
-        candidatesInput.value = ""; // 데이터셋 변경 시 초기화
-        renderWordBank();
-    };
-
-    document.getElementById('select-all-btn').onclick = () => {
-        candidatesInput.value = currentWordBank.join(', ');
-        renderWordBank();
-    };
-
-    // --- 엔진 로직 ---
-    let myChart = null;
-    const runBtn = document.getElementById('run-btn');
-    const loader = document.getElementById('loader');
-
-    runBtn.onclick = async () => {
-        const wA = document.getElementById('word-a').value.trim();
-        const wB = document.getElementById('word-b').value.trim();
-        const wC = document.getElementById('word-c').value.trim();
-        const candList = candidatesInput.value.split(',').map(s => s.trim()).filter(s => s.length > 0);
+    <div class="container space-y-8">
         
-        if (!wA || !wB || !wC || candList.length === 0) return alert("단어를 입력하거나 선택해주세요.");
+        <!-- HEADER -->
+        <header class="space-y-4">
+            <h1 class="text-4xl md-text-5xl font-bold tracking-tight"><span class="gradient-text">Semantic Embedding</span> Explorer</h1>
+            <p class="text-gray-400 text-lg md-text-xl max-w-3xl mx-auto">
+                AI가 단어를 이해하는 방식을 수학적으로 증명합니다. 브라우저에서 직접 임베딩 모델을 구동하여 '단어의 벡터 연산'을 시각화합니다.
+            </p>
+        </header>
 
-        runBtn.disabled = true;
-        loader.classList.remove('hidden');
-
-        try {
-            const extractor = await pipeline('feature-extraction', document.getElementById('model-select').value);
-            const getVec = async (text) => {
-                const out = await extractor(text, { pooling: 'mean', normalize: true });
-                return Array.from(out.data);
-            };
-
-            const vA = await getVec(wA);
-            const vB = await getVec(vB); // 오타 수정: wB여야 함
-            const vC = await getVec(wC);
+        <!-- CONTROL PANEL -->
+        <div class="grid grid-1 grid-3">
             
-            // Query = A - B + C
-            const queryVec = vA.map((v, i) => v - (await getVec(wB))[i] + vC[i]); 
+            <!-- Settings Card -->
+            <div class="glass-card p-6 col-span-3">
+                <div class="flex md-flex-row flex-col gap-4 items-end">
+                    <div class="flex-1 w-full">
+                        <label class="text-sm font-semibold text-gray-300 mb-2">1. 임베딩 모델 선택 (Hugging Face / Xenova)</label>
+                        <select id="model-select">
+                            <option value="Xenova/paraphrase-multilingual-MiniLM-L12-v2">paraphrase-multilingual-MiniLM-L12-v2 (다국어 지원/권장)</option>
+                            <option value="Xenova/all-MiniLM-L6-v2">all-MiniLM-L6-v2 (영어/가장 빠름)</option>
+                            <option value="Xenova/all-mpnet-base-v2">all-mpnet-base-v2 (준수한 성능)</option>
+                            <option value="Xenova/multi-qa-mpnet-base-cos-v1">multi-qa-mpnet-base-cos-v1</option>
+                            <option value="Xenova/LaBSE">LaBSE (다국어 특화/무거움)</option>
+                            <option value="Xenova/all-roberta-large-v1">all-roberta-large-v1 (무거움)</option>
+                        </select>
+                    </div>
+                    <div class="text-sm text-gray-400 max-w-xs">
+                        * 모델은 처음 실행 시 1회만 다운로드됩니다. 대형 모델은 브라우저 환경에서 시간이 걸리거나 실행이 어려울 수 있습니다.
+                    </div>
+                </div>
+            </div>
 
-            const scores = [];
-            for (const word of candList) {
-                const vTarget = await getVec(word);
-                const dot = queryVec.reduce((acc, v, i) => acc + v * vTarget[i], 0);
-                const mag1 = Math.sqrt(queryVec.reduce((acc, v) => acc + v * v, 0));
-                const mag2 = Math.sqrt(vTarget.reduce((acc, v) => acc + v * v, 0));
-                scores.push({ word, score: dot / (mag1 * mag2) });
+            <!-- Vector Math Entry Card -->
+            <div class="glass-card p-6 col-span-2 space-y-6">
+                <div class="flex items-center justify-between border-b border-gray-700 pb-2 mb-4">
+                    <h2 class="text-xl font-semibold">2. 벡터 연산 설정 (A - B + C = ?)</h2>
+                    <div class="flex gap-2">
+                        <button id="load-google-btn" class="btn-secondary">
+                            <i class="fas fa-dice"></i> Google Analogy
+                        </button>
+                        <button id="load-wordsim-btn" class="btn-secondary">
+                            <i class="fas fa-dice"></i> WordSim-353
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="flex md-flex-row flex-col items-center gap-4">
+                    <div class="flex-1 w-full relative">
+                        <label class="text-xs text-gray-500 absolute -top-5 left-1">A (기준 단어)</label>
+                        <input type="text" id="word-a" value="형" class="input-word">
+                    </div>
+                    <div class="text-3xl font-light text-accent-500">-</div>
+                    <div class="flex-1 w-full relative">
+                        <label class="text-xs text-gray-500 absolute -top-5 left-1">B (뺄 속성)</label>
+                        <input type="text" id="word-b" value="남" class="input-word">
+                    </div>
+                    <div class="text-3xl font-light text-accent-500">+</div>
+                    <div class="flex-1 w-full relative">
+                        <label class="text-xs text-gray-500 absolute -top-5 left-1">C (더할 속성)</label>
+                        <input type="text" id="word-c" value="여" class="input-word">
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-4 border-t border-gray-700">
+                    <label class="text-sm font-semibold text-gray-300 mb-2" id="candidates-label">3. 비교 후보군 (쉼표로 구분)</label>
+                    <input type="text" id="candidates" value="누나, 여동생, 엄마, 딸, 아빠, 컴퓨터" class="input-candidates">
+                </div>
+
+                <button id="run-btn" class="btn-primary">
+                    <span id="run-text">연산 및 유사도 분석 실행</span>
+                    <div id="loading-spinner" class="loader hidden"></div>
+                </button>
+
+                <!-- 인라인 에러 메시지 -->
+                <div id="error-box" class="hidden">
+                    <i class="fas fa-circle-exclamation"></i>
+                    <span id="error-text"></span>
+                </div>
+            </div>
+
+            <!-- Educative Info Card -->
+            <div class="glass-card p-6 flex flex-col justify-center text-gray-300">
+                <h3 class="text-lg font-bold text-white mb-2"><i class="fas fa-book-open"></i> 교육적 학습 포인트</h3>
+                <ul class="space-y-4 text-sm">
+                    <li><strong class="text-accent-500">임베딩 (Embedding):</strong> 단어를 컴퓨터가 이해할 수 있는 수백 개의 소수점 숫자들(고차원 벡터)로 변환하는 것입니다.</li>
+                    <li><strong class="text-accent-500">벡터 수학:</strong> 관련된 개념끼리는 벡터 공간에서 특정 거리를 가집니다. '형'에서 '남성성'을 빼고 '여성성'을 더하면 물리적으로 '누나/여동생'의 위치를 가리키게 됩니다.</li>
+                    <li><strong class="text-accent-500">코사인 유사도 (Cosine Similarity):</strong> 두 벡터가 벌어진 각도를 측정합니다. 1.0에 가까울수록 동일한 방향, 0은 무관함, -1.0은 완전 반대 방향을 의미합니다.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="results-section" class="hidden space-y-6">
+            
+            <h2 class="text-3xl font-bold text-center mt-12 mb-6 border-t border-gray-800 pt-8">분석 결과</h2>
+            
+            <!-- Chart Container (Bar) -->
+            <div class="glass-card p-6 chart-container">
+                <canvas id="similarityChart"></canvas>
+            </div>
+
+            <!-- Scatter 2D Projection Chart -->
+            <div class="glass-card p-6 flex flex-col" style="height: 500px;">
+                <h3 class="font-bold text-white mb-2">2D 벡터 공간 투영 (2D Vector Projection)</h3>
+                <p class="text-xs text-gray-400 mb-4">보이지 않는 다차원 공간의 상대적 위치를 2차원 평면(가상의 축)으로 압축하여 보여줍니다. 기준이 되는 좌표들 사이에서 각 단어들이 어떻게 위치하고 있는지 물리적인 거리를 확인하세요.</p>
+                <div class="relative flex-1">
+                    <canvas id="scatterChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Numbers & Math Container -->
+            <div class="grid grid-1 grid-2">
+                <!-- Data Table -->
+                <div class="glass-card p-6 overflow-hidden flex flex-col">
+                    <h3 class="font-bold text-white mb-4">후보군 코사인 유사도 순위</h3>
+                    <div class="overflow-x-auto">
+                        <table>
+                            <thead>
+                                <tr class="table-head-row">
+                                    <th>순위</th>
+                                    <th>단어</th>
+                                    <th>코사인 유사도</th>
+                                    <th>시각화</th>
+                                </tr>
+                            </thead>
+                            <tbody id="results-tbody" class="text-sm">
+                                <!-- Results injected via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Raw Vectors Viewer -->
+                <div class="glass-card p-6 flex flex-col">
+                    <h3 class="font-bold text-white mb-4">원시 임베딩 벡터 (Raw Embedding Tensors)</h3>
+                    <p class="text-xs text-gray-400 mb-4">단어가 실제로 변환된 다차원 배열의 일부(100개 차원)를 보여줍니다. 이 숫자들을 연산한 것입니다.</p>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <div class="text-xs font-bold text-accent-500 mb-1" id="vec-a-label">Vector A</div>
+                            <div id="vec-a-data" class="vector-box"></div>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold text-green-500 mb-1">Result Query Vector (A - B + C)</div>
+                            <div id="vec-q-data" class="vector-box"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+
+    </div>
+
+    <!-- MAIN LOGIC (Transformers.js) -->
+    <script type="module">
+        import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.1';
+        
+        // Disable local models since we are running purely in browser fetching from HF
+        env.allowLocalModels = false;
+
+        let myChart = null;
+        let scatterChart = null;
+
+        // Scatter 텍스트 레이블 커스텀 플러그인 (Chart.js)
+        const scatterLabelPlugin = {
+            id: 'scatterLabelPlugin',
+            afterDatasetsDraw: (chart) => {
+                const ctx = chart.ctx;
+                chart.data.datasets.forEach((dataset, i) => {
+                    const meta = chart.getDatasetMeta(i);
+                    meta.data.forEach((element, index) => {
+                        const point = dataset.data[index];
+                        if (point.label) {
+                            ctx.fillStyle = point.color || '#CBD5E1';
+                            ctx.font = point.bold ? 'bold 12px Outfit, sans-serif' : '11px Outfit, sans-serif';
+                            ctx.textAlign = 'center';
+                            ctx.fillText(point.label, element.x, element.y - 12);
+                        }
+                    });
+                });
+            }
+        };
+
+        // 인라인 에러 표시 헬퍼
+        function showError(msg) {
+            const box = document.getElementById('error-box');
+            const text = document.getElementById('error-text');
+            text.innerText = msg;
+            box.classList.remove('hidden');
+            setTimeout(() => box.classList.add('hidden'), 8000);
+        }
+
+        function hideError() {
+            document.getElementById('error-box').classList.add('hidden');
+        }
+
+        // Dataset variables
+        let googleAnalogyData = [];
+        let wordSimData = [];
+
+        async function fetchGoogleAnalogy() {
+            if (googleAnalogyData.length > 0) return;
+            try {
+                const res = await fetch('https://raw.githubusercontent.com/RaRe-Technologies/gensim/develop/gensim/test/test_data/questions-words.txt');
+                const text = await res.text();
+                const lines = text.split('\n');
+                lines.forEach(line => {
+                    const t = line.trim();
+                    if (t && !t.startsWith(':')) {
+                        const words = t.split(' ');
+                        if (words.length === 4) googleAnalogyData.push(words);
+                    }
+                });
+            } catch (e) {
+                console.error("Failed to load Google Analogy", e);
+                showError("Google Analogy 데이터를 불러올 수 없습니다. 경로를 확인하세요.");
+            }
+        }
+
+        async function fetchWordSim() {
+            if (wordSimData.length > 0) return;
+            try {
+                const res = await fetch('https://raw.githubusercontent.com/msavva/transphoner/master/data/wordsim353.csv');
+                const text = await res.text();
+                const lines = text.split('\n');
+                lines.forEach((line, idx) => {
+                    if (idx === 0) return; 
+                    const parts = line.split(',');
+                    if (parts.length >= 3) {
+                        wordSimData.push({ w1: parts[0].trim(), w2: parts[1].trim(), score: parts[2].trim() });
+                    }
+                });
+            } catch (e) {
+                console.error("Failed to load WordSim-353", e);
+                showError("WordSim-353 데이터를 불러올 수 없습니다.");
+            }
+        }
+
+        document.getElementById('load-google-btn').addEventListener('click', async () => {
+            const btn = document.getElementById('load-google-btn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 로딩중';
+            btn.disabled = true;
+            
+            await fetchGoogleAnalogy();
+            
+            if (googleAnalogyData.length > 0) {
+                const randomItem = googleAnalogyData[Math.floor(Math.random() * googleAnalogyData.length)];
+                // Google Analogy is A B C D => B - A + C = D
+                // e.g. Athens(A) Greece(B) Baghdad(C) Iraq(D) => Greece - Athens + Baghdad = Iraq
+                document.getElementById('word-a').value = randomItem[1]; // Greece
+                document.getElementById('word-b').value = randomItem[0]; // Athens
+                document.getElementById('word-c').value = randomItem[2]; // Baghdad
+                
+                let cands = [randomItem[3], "apple", "computer", "car", "dog", "city", "water"];
+                cands = cands.sort(() => Math.random() - 0.5);
+                document.getElementById('candidates').value = cands.join(', ');
+                document.getElementById('candidates-label').innerText = "3. 비교 후보군 (Google Analogy 평가 모드)";
+                hideError();
+            }
+            
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+
+        document.getElementById('load-wordsim-btn').addEventListener('click', async () => {
+            const btn = document.getElementById('load-wordsim-btn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 로딩중';
+            btn.disabled = true;
+            
+            await fetchWordSim();
+            
+            if (wordSimData.length > 0) {
+                const randomItem = wordSimData[Math.floor(Math.random() * wordSimData.length)];
+                // A - A + A = A 트릭을 사용하여 연산 로직을 유사도 평가로 전환
+                document.getElementById('word-a').value = randomItem.w1;
+                document.getElementById('word-b').value = randomItem.w1;
+                document.getElementById('word-c').value = randomItem.w1;
+                
+                let cands = [randomItem.w2, "apple", "computer", "car", "dog", "city", "water"];
+                cands = cands.sort(() => Math.random() - 0.5);
+                document.getElementById('candidates').value = cands.join(', ');
+                document.getElementById('candidates-label').innerText = `3. 비교 후보군 (WordSim 인간 평가 점수: ${randomItem.score}/10)`;
+                hideError();
+            }
+            
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+
+        // Vector Math Utility Functions
+        function addVectors(a, b) { return a.map((val, i) => val + b[i]); }
+        function subVectors(a, b) { return a.map((val, i) => val - b[i]); }
+        function magnitude(a) { return Math.sqrt(a.reduce((sum, val) => sum + val * val, 0)); }
+        function normalizeInfo(a) {
+            const mag = magnitude(a);
+            return a.map(val => val / mag);
+        }
+        function cosSim(a, b) {
+            let dotProduct = 0;
+            let normA = 0;
+            let normB = 0;
+            for (let i = 0; i < a.length; i++) {
+                dotProduct += a[i] * b[i];
+                normA += a[i] * a[i];
+                normB += b[i] * b[i];
+            }
+            return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB));
+        }
+
+        // 히트맵 시각화
+        function valueToColor(val) {
+            const limit = 0.15; // 임베딩은 보통 작은 값이므로 색상 강조
+            let intensity = Math.min(Math.abs(val) / limit, 1);
+            if (val > 0) return `rgba(99, 102, 241, ${intensity})`; // Blue/Indigo
+            else return `rgba(244, 63, 94, ${intensity})`; // Red/Pink
+        }
+
+        function createHeatmapHTML(arr) {
+            let html = '<div class="heatmap-container">';
+            for(let i = 0; i < arr.length; i++) {
+                const color = valueToColor(arr[i]);
+                html += `<div class="heatmap-cell" style="background-color: ${color};" title="Dim ${i}: ${arr[i].toFixed(4)}"></div>`;
+            }
+            html += '</div>';
+            return html;
+        }
+
+        function dotProductVector(a, b) {
+            let sum = 0;
+            for(let i=0; i<a.length; i++) sum += a[i]*b[i];
+            return sum;
+        }
+
+        // 2D 투영기 (Gram-Schmidt 활용 보조)
+        function project2D(vectors, labels, colors, bolds) {
+            let origin = new Array(vectors[0].length).fill(0);
+            
+            // X축 (A벡터 기반)
+            let u = vectors[0];
+            let magU = Math.sqrt(dotProductVector(u, u));
+            let e1 = magU > 0 ? u.map(v => v/magU) : origin;
+            
+            // Y축 (기준 벡터와 직교하는 성분 도출)
+            let e2 = origin;
+            for (let i = 1; i < vectors.length; i++) {
+                let v = vectors[i];
+                let distAlongE1 = dotProductVector(v, e1);
+                let orthogonal = subVectors(v, e1.map(val => val * distAlongE1));
+                let magOrth = Math.sqrt(dotProductVector(orthogonal, orthogonal));
+                if (magOrth > 1e-4) {
+                    e2 = orthogonal.map(val => val/magOrth);
+                    break;
+                }
             }
 
-            scores.sort((a, b) => b.score - a.score);
-            drawChart(scores);
-            document.getElementById('results-section').classList.remove('hidden');
-        } catch (err) {
-            console.error(err);
-            alert("연산 중 오류가 발생했습니다.");
-        } finally {
-            runBtn.disabled = false;
-            loader.classList.add('hidden');
+            let points = [];
+            for (let i = 0; i < vectors.length; i++) {
+                let x = dotProductVector(vectors[i], e1);
+                let y = dotProductVector(vectors[i], e2);
+                points.push({ x: x, y: y, label: labels[i], color: colors[i], bold: bolds[i] });
+            }
+            return points;
         }
-    };
 
-    function drawChart(data) {
-        const ctx = document.getElementById('similarityChart');
-        if (myChart) myChart.destroy();
-        myChart = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: data.map(d => d.word),
-                datasets: [{
-                    label: '코사인 유사도',
-                    data: data.map(d => d.score),
-                    backgroundColor: data.map((_, i) => i === 0 ? '#10B981' : '#6366F1'),
-                    borderRadius: 5
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: { y: { min: Math.min(...data.map(d => d.score)) - 0.1, max: 1 } }
+        function formatVectorArray(arr, maxElements = 100) {
+            const sliced = arr.slice(0, maxElements);
+            const str = sliced.map(n => n.toFixed(4)).join(', ');
+            return `[${str}${arr.length > maxElements ? ', ...' : ''}] (Total Dims: ${arr.length})`;
+        }
+
+        document.getElementById('run-btn').addEventListener('click', async () => {
+            const btn = document.getElementById('run-btn');
+            const btnText = document.getElementById('run-text');
+            const spinner = document.getElementById('loading-spinner');
+            const resultsSection = document.getElementById('results-section');
+            
+            const modelName = document.getElementById('model-select').value;
+            const wA = document.getElementById('word-a').value.trim();
+            const wB = document.getElementById('word-b').value.trim();
+            const wC = document.getElementById('word-c').value.trim();
+            const candidatesStr = document.getElementById('candidates').value;
+            const candidates = candidatesStr.split(',').map(s => s.trim()).filter(s => s.length > 0);
+
+            if (!wA || !wB || !wC || candidates.length === 0) {
+                showError("입력값을 모두 채워주세요. (A, B, C 단어 및 비교 후보군 필요)");
+                return;
+            }
+
+            // Start Loading
+            hideError();
+            btn.disabled = true;
+            btn.classList.add('opacity-70', 'cursor-not-allowed');
+            spinner.classList.remove('hidden');
+            btnText.innerText = "모델 로드 및 연산 중...(큰 모델은 1~2분 소요)";
+            resultsSection.classList.add('hidden');
+
+            try {
+                // Initialize model
+                // Depending on the model type, feature-extraction is what we want.
+                const extractor = await pipeline('feature-extraction', modelName);
+                
+                // Extract Embeddings
+                // We pass pooling='mean' and normalize=true if supported, but typically feature-extraction returns 3D tensors.
+                btnText.innerText = "단어 의미를 다차원 벡터로 변환 중...";
+                
+                const getEmbed = async (word) => {
+                    const out = await extractor(word, { pooling: 'mean', normalize: true });
+                    // out.data is a Float32Array
+                    return Array.from(out.data); 
+                };
+
+                const embA = await getEmbed(wA);
+                const embB = await getEmbed(wB);
+                const embC = await getEmbed(wC);
+
+                // Arithmetic
+                let queryVec = addVectors(subVectors(embA, embB), embC);
+                queryVec = normalizeInfo(queryVec); // 정규화: 비교 정확도 향상
+
+                // Process Candidates
+                const results = [];
+                const candidateEmbs = [];
+                for (let i = 0; i < candidates.length; i++) {
+                    const candWord = candidates[i];
+                    btnText.innerText = `후보군 비교 분석 중... (${candWord})`;
+                    const embCand = await getEmbed(candWord);
+                    const similarity = cosSim(queryVec, embCand);
+                    results.push({ word: candWord, sim: similarity, emb: embCand });
+                }
+
+                // Sort results
+                results.sort((a, b) => b.sim - a.sim);
+
+                // Visual Updates
+                displayResults(results, embA, embB, embC, queryVec, wA, wB, wC);
+                
+            } catch (err) {
+                console.error(err);
+                showError(`브라우저에서 지원되지 않는 모델이거나 네트워크 문제일 수 있습니다. (상세 에러: ${err.message})`);
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('opacity-70', 'cursor-not-allowed');
+                spinner.classList.add('hidden');
+                btnText.innerText = "연산 및 유사도 분석 실행";
             }
         });
-    }
 
-    // 초기 실행
-    renderWordBank();
-</script>
+        function displayResults(results, embA, embB, embC, queryVec, wA, wB, wC) {
+            const resultsSection = document.getElementById('results-section');
+            resultsSection.classList.remove('hidden');
+
+            // 1. Fill Vectors (히트맵 적용)
+            document.getElementById('vec-a-label').innerText = `Vector Heatmap of '${wA}'`;
+            document.getElementById('vec-a-data').innerHTML = createHeatmapHTML(embA);
+            document.getElementById('vec-q-data').innerHTML = createHeatmapHTML(queryVec);
+
+            // 2. Fill Table
+            const tbody = document.getElementById('results-tbody');
+            tbody.innerHTML = '';
+            const simValues = results.map(r => r.sim);
+            const minSim = Math.min(...simValues);
+            const maxSim = Math.max(...simValues);
+            const simRange = maxSim - minSim || 1;
+            results.forEach((item, index) => {
+                // 상대 정규화: 가장 낮은 값=10%, 가장 높은 값=100% 로 시각화
+                const perc = (((item.sim - minSim) / simRange) * 90 + 10).toFixed(1);
+                
+                const tr = document.createElement('tr');
+                tr.className = 'table-row';
+                
+                let rankT = index === 0 ? `<span class="text-yellow-400 font-bold"><i class="fas fa-crown"></i> 1</span>` : index + 1;
+
+                tr.innerHTML = `
+                    <td>${rankT}</td>
+                    <td class="font-bold ${index === 0 ? 'text-white' : 'text-gray-300'}">${item.word}</td>
+                    <td class="font-mono text-accent-500">${item.sim.toFixed(4)}</td>
+                    <td style="width:33%">
+                        <div class="progress-bg">
+                            <div class="progress-fill ${index === 0 ? 'bg-gradient-bar' : 'bg-gray-600'}" style="width: ${perc}%"></div>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // 3. Render Chart
+            const labels = results.map(r => r.word);
+            const data = results.map(r => r.sim);
+            const bgColors = results.map((r, i) => i === 0 ? 'rgba(99, 102, 241, 0.8)' : 'rgba(79, 70, 229, 0.3)');
+            const borderColors = results.map((r, i) => i === 0 ? 'rgba(99, 102, 241, 1)' : 'rgba(79, 70, 229, 0.5)');
+
+            const ctx = document.getElementById('similarityChart').getContext('2d');
+            
+            if (myChart) myChart.destroy();
+
+            myChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Cosine Similarity',
+                        data: data,
+                        backgroundColor: bgColors,
+                        borderColor: borderColors,
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    color: '#94a3b8',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { backgroundColor: '#1e293b', titleColor: '#f8fafc', bodyColor: '#cbd5e1' }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            grid: { color: '#334155', drawBorder: false },
+                            ticks: { color: '#94a3b8' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#e2e8f0', font: { weight: 'bold' } }
+                        }
+                    }
+                }
+            });
+
+            // 4. Render Scatter Projection
+            // 중복된 좌표가 너무 많이 겹치지 않게 중복 단어 필터 처리
+            const projSet = new Set();
+            const projVectors = [];
+            const projLabels  = [];
+            const projColors  = [];
+            const projBolds   = [];
+
+            const addProj = (emb, label, color, bold) => {
+                if(!projSet.has(label)) {
+                    projSet.add(label);
+                    projVectors.push(emb); projLabels.push(label); projColors.push(color); projBolds.push(bold);
+                }
+            };
+
+            addProj(embA, wA, 'rgba(99, 102, 241, 0.8)', true);
+            addProj(embB, wB, '#94A3B8', false);
+            addProj(embC, wC, '#94A3B8', false);
+            addProj(queryVec, "Question Result", 'rgba(34, 197, 94, 0.8)', true);
+
+            // 추가 후보군 (1등 Yellow, 나머지 회색)
+            for (let i = 0; i < Math.min(6, results.length); i++) {
+                addProj(results[i].emb, results[i].word, i === 0 ? 'rgba(250, 204, 21, 0.9)' : 'rgba(203, 213, 225, 0.4)', i === 0);
+            }
+
+            const pointsData = project2D(projVectors, projLabels, projColors, projBolds);
+
+            const scatterCtx = document.getElementById('scatterChart').getContext('2d');
+            if (scatterChart) scatterChart.destroy();
+
+            scatterChart = new Chart(scatterCtx, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Word Vectors mapped to 2D',
+                        data: pointsData,
+                        backgroundColor: pointsData.map(p => p.color),
+                        pointRadius: pointsData.map(p => p.bold ? 7 : 4),
+                        pointHoverRadius: 9
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => pointsData[ctx.dataIndex].label
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { color: '#1F293F' }, ticks: { display: false } },
+                        y: { grid: { color: '#1F293F' }, ticks: { display: false } }
+                    }
+                },
+                plugins: [scatterLabelPlugin]
+            });
+            
+            // Scroll to results smoothly
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+    
 
 </body>
 </html>
